@@ -18,7 +18,7 @@ classifiers = [
     "Topic :: Multimedia :: Video",
     "Topic :: Text Processing :: Markup :: Markdown",
 ]
-dependencies = ["yt-dlp"]
+dependencies = ["yt-dlp", "vtt2md @ git+https://github.com/2bTwist/vtt2md.git"]
 dynamic = ["version"]
 
 [project.scripts]
@@ -32,6 +32,9 @@ path = "src/yt2md/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/yt2md"]
+
+[tool.hatch.metadata]
+allow-direct-references = true  # for the vtt2md git dependency
 
 [tool.mypy]
 python_version = "3.10"
@@ -52,7 +55,6 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]  # test fixtures carry long literal VTT/caption strings
-"bench/*" = ["E501"]  # bench scripts carry long literal word lists
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -62,8 +64,6 @@ xfail_strict = true
 dev = [
     "mypy>=2.1.0",
     "pytest>=9.1.1",
-    "pytest-benchmark>=5.2.3",
     "pytest-mock>=3.15.1",
     "ruff>=0.15.18",
-    "setuptools>=82.0.1",
 ]

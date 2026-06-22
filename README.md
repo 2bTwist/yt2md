@@ -36,10 +36,9 @@ yt2md --version
   with retry/backoff on transient (429/5xx) errors.
 - **Language-aware:** prefers your `--lang`, falls back to the video's original
   language, and notes when a track is auto-translated.
-- **Robust WebVTT parser:** de-rolls YouTube's rolling auto-captions; handles cue
-  identifiers, `<v>` voice tags, `NOTE`/`STYLE` blocks, zero-width chars, and
-  malformed timestamps. Survives the full WebVTT conformance suite
-  (w3c + web-platform-tests, 198 files, zero crashes).
+- **Parsing is delegated to [vtt2md](https://github.com/2bTwist/vtt2md)** — a fast,
+  stdlib-only WebVTT parser that de-rolls rolling auto-captions and survives the
+  full WebVTT conformance suite (198 files, zero crashes).
 
 Real-world latency is network-bound (~2s for a YouTube fetch). The parse →
 markdown step itself is ~1 ms for a typical video and ~40 ms for a 10-hour one.
@@ -54,16 +53,6 @@ uv run ruff format .   # format
 uv run mypy            # strict type-check
 ```
 
-Optional compiled accelerator (the pure-Python `vtt.py` ships and is the fallback):
-
-```
-uv run mypyc src/yt2md/vtt.py     # builds a .so that shadows vtt.py when present
-```
-
-Benchmarks and the conformance robustness check:
-
-```
-uv run python bench/gen_corpus.py 30000 bench/corpus/big30k.vtt
-uv run python bench/run.py bench/corpus/*.vtt
-uv run python bench/conformance.py   # parser vs the WebVTT conformance suites
-```
+The WebVTT parser, its benchmarks, and the conformance robustness check live in
+[vtt2md](https://github.com/2bTwist/vtt2md). `yt2md` is the YouTube layer on top:
+caption fetching, language selection, and the CLI.

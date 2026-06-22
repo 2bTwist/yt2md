@@ -7,9 +7,9 @@ import os
 import re
 import sys
 
+from vtt2md import parse_vtt, parse_vtt_text, render_json, render_markdown, write_text
+
 from yt2md import __version__
-from yt2md.render import render_json, render_markdown, write_text
-from yt2md.vtt import parse_vtt, parse_vtt_text
 from yt2md.youtube import CaptionError, fetch_transcript
 
 
