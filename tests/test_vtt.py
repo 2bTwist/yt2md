@@ -161,3 +161,13 @@ def test_malformed_timestamps_dont_crash(make_vtt):
         "STYLE\n<!-- a --> comment -->\n::cue { color: red }\n"
     )
     assert texts(parse_vtt(make_vtt(vtt))) == ["good one"]
+
+
+def test_cues_without_blank_line_split(make_vtt):
+    # two cues jammed together with no blank line between them -> two cues, not one
+    vtt = (
+        "WEBVTT\n\n"
+        "00:00:01.000 --> 00:00:03.000\nfirst\n"
+        "00:00:03.000 --> 00:00:05.000\nsecond\n"
+    )
+    assert texts(parse_vtt(make_vtt(vtt))) == ["first", "second"]

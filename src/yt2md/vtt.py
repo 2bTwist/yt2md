@@ -69,25 +69,26 @@ def _parse_cues(blocks: Iterable[list[str]]) -> list[Segment]:
     out: list[Segment] = []
     last: str | None = None
     for block in blocks:
-        # find the timestamp line; a cue may be preceded by an identifier line,
-        # and header/NOTE/STYLE/REGION blocks have no timestamp line at all
-        ts_idx = next((i for i, line in enumerate(block) if "-->" in line), -1)
-        if ts_idx == -1:
-            continue
-        h = hms(block[ts_idx].split("-->")[0])
-        try:
-            sec = _secs_from_hms(h)
-        except ValueError:
-            continue  # malformed timestamp (or a stray "-->" line) — skip, don't crash
-        body = block[ts_idx + 1 :]
-        tagged = [line for line in body if WORDTAG.search(line)]
-        if tagged:  # rolling auto-caption: keep only the new-content lines
-            body = tagged
-        text = clean_text(" ".join(body))
-        if not text or text == last:
-            continue
-        out.append(Segment(sec, h, text))
-        last = text
+        # every line with "-->" starts a cue. A block normally holds one, but cues
+        # not separated by a blank line share a block, so split on each timestamp.
+        # (header/NOTE/STYLE/REGION blocks have no "-->" line and are skipped.)
+        ts_indices = [i for i, line in enumerate(block) if "-->" in line]
+        for j, ti in enumerate(ts_indices):
+            h = hms(block[ti].split("-->")[0])
+            try:
+                sec = _secs_from_hms(h)
+            except ValueError:
+                continue  # malformed timestamp (or stray "-->") — skip, don't crash
+            end = ts_indices[j + 1] if j + 1 < len(ts_indices) else len(block)
+            body = block[ti + 1 : end]
+            tagged = [line for line in body if WORDTAG.search(line)]
+            if tagged:  # rolling auto-caption: keep only the new-content lines
+                body = tagged
+            text = clean_text(" ".join(body))
+            if not text or text == last:
+                continue
+            out.append(Segment(sec, h, text))
+            last = text
     return out
 
 
