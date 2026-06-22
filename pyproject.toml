@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yt2md"
+description = "Convert YouTube captions into clean timestamped markdown for LLM Q&A"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "2bTwist" }]
+keywords = ["youtube", "transcript", "captions", "subtitles", "markdown", "yt-dlp"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Text Processing :: Markup :: Markdown",
+]
+dependencies = ["yt-dlp"]
+dynamic = ["version"]
+
+[project.scripts]
+yt2md = "yt2md.cli:main"
+
+[project.urls]
+Repository = "https://github.com/2bTwist/yt2md"
+
+[tool.hatch.version]
+path = "src/yt2md/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/yt2md"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = "yt_dlp.*"
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["build"]  # mypyc-generated C/setup artifacts
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]  # test fixtures carry long literal VTT/caption strings
+"bench/*" = ["E501"]  # bench scripts carry long literal word lists
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+xfail_strict = true
+
+[dependency-groups]
+dev = [
+    "mypy>=2.1.0",
+    "pytest>=9.1.1",
+    "pytest-benchmark>=5.2.3",
+    "pytest-mock>=3.15.1",
+    "ruff>=0.15.18",
+    "setuptools>=82.0.1",
+]
