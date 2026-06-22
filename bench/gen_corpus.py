@@ -8,7 +8,27 @@ from __future__ import annotations
 
 import sys
 
-_WORDS = ["the", "quick", "brown", "fox", "jumps", "over", "a", "lazy", "dog", "while", "pondering", "agentic", "engineering", "workflows", "and", "caption", "parsing", "throughput", "today"]
+_WORDS = [
+    "the",
+    "quick",
+    "brown",
+    "fox",
+    "jumps",
+    "over",
+    "a",
+    "lazy",
+    "dog",
+    "while",
+    "pondering",
+    "agentic",
+    "engineering",
+    "workflows",
+    "and",
+    "caption",
+    "parsing",
+    "throughput",
+    "today",
+]
 
 
 def gen(n: int, path: str) -> None:

@@ -7,6 +7,7 @@ import os
 import re
 import sys
 
+from yt2md import __version__
 from yt2md.render import render_json, render_markdown, write_text
 from yt2md.vtt import parse_vtt, parse_vtt_text
 from yt2md.youtube import CaptionError, fetch_transcript
@@ -14,6 +15,7 @@ from yt2md.youtube import CaptionError, fetch_transcript
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="yt2md")
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     ap.add_argument("src", help="YouTube URL or local .vtt file")
     ap.add_argument("--json", action="store_true", help="also write a .json sidecar")
     ap.add_argument("--granularity", choices=["para", "line"], default="para")

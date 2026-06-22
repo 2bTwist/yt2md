@@ -57,7 +57,11 @@ def _extract(url: str) -> dict[str, Any]:
             info = ydl.extract_info(url, download=False)
     except yt_dlp.utils.DownloadError as e:
         raise CaptionError(f"could not load video: {e}") from e
-    return info if isinstance(info, dict) else {}
+    if not isinstance(info, dict):
+        raise CaptionError("no video information was returned")
+    if info.get("_type") == "playlist":
+        raise CaptionError("that looks like a playlist — pass a single video URL")
+    return info
 
 
 def _meta(info: dict[str, Any]) -> tuple[str, str, dict[str, Any], dict[str, Any]]:
